@@ -52,6 +52,15 @@ describe("runner simulation", () => {
     expect(course.every((gate, index) => gate.z === 15 + index * 11)).toBe(true);
   });
 
+  it("mixes distinct hazard silhouettes deterministically with valid collision bounds", () => {
+    const course = generateObstacleCourse(60, 2026);
+    expect(new Set(course.map((hazard) => hazard.kind)).size).toBe(3);
+    expect(course).toEqual(generateObstacleCourse(60, 2026));
+    expect(course.every((hazard) => hazard.width > 0 && hazard.height > 0)).toBe(true);
+    expect(course.filter((hazard) => hazard.kind === "pillar").every((hazard) => hazard.height > 2.5)).toBe(true);
+    expect(course.filter((hazard) => hazard.kind === "beam").every((hazard) => hazard.width > 2)).toBe(true);
+  });
+
   it("streams deterministic new obstacle waves before the course runs out", () => {
     const seed = 0x4e454f;
     const initialCourse = generateObstacleCourse(18, seed);
