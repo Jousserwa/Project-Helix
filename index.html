@@ -13,6 +13,12 @@
       <section id="hud" aria-live="polite">
         <div class="brand">NEON RUSH <span>HELIX PROTOTYPE</span></div>
         <div class="score">DISTANCE <strong id="score">00000</strong></div>
+        <div id="boost-status">
+          <div class="boost-label"><span>BOOST ENERGY</span><strong id="boost-value">100%</strong></div>
+          <div id="boost-meter" role="meter" aria-label="Boost energy" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+            <div id="boost-fill"></div>
+          </div>
+        </div>
         <div id="message">TAP / SPACE TO BOOST · A/D OR ←/→ TO MOVE</div>
       </section>
       <div id="touch-controls" aria-label="Touch controls">
