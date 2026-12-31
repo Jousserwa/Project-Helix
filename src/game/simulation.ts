@@ -30,6 +30,8 @@ export interface SimulationState {
   score: number;
   status: "running" | "crashed";
   obstacles: Obstacle[];
+  nextObstacleIndex: number;
+  courseSeed?: number;
 }
 
 export const DEFAULT_CONFIG: Readonly<SimulationConfig> = Object.freeze({
@@ -67,7 +69,7 @@ export function generateObstacleCourse(count = 18, seed = 0x4e454f): Obstacle[] 
   return course;
 }
 
-export function createInitialState(obstacles: Obstacle[] = []): SimulationState {
+export function createInitialState(obstacles: Obstacle[] = [], courseSeed?: number): SimulationState {
   return {
     x: 0,
     y: 1.5,
@@ -75,7 +77,9 @@ export function createInitialState(obstacles: Obstacle[] = []): SimulationState 
     distance: 0,
     score: 0,
     status: "running",
-    obstacles: obstacles.map((obstacle) => ({ ...obstacle }))
+    obstacles: obstacles.map((obstacle) => ({ ...obstacle })),
+    nextObstacleIndex: obstacles.length,
+    courseSeed
   };
 }
 
@@ -112,6 +116,22 @@ export function stepSimulation(
     return overlapsDepth && overlapsX && overlapsY;
   });
 
+  const remainingObstacles = obstacles.filter((obstacle) => obstacle.z > -3);
+  let nextObstacleIndex = previous.nextObstacleIndex;
+
+  // Keep a reserve of upcoming gates so the course never runs out.
+  if (previous.courseSeed !== undefined) {
+    const furthestObstacle = remainingObstacles.reduce((furthest, obstacle) => Math.max(furthest, obstacle.z), -Infinity);
+    if (furthestObstacle < 160) {
+      const batchSize = 8;
+      const nextBatch = generateObstacleCourse(nextObstacleIndex + batchSize, previous.courseSeed)
+        .slice(nextObstacleIndex)
+        .map((obstacle) => ({ ...obstacle, z: obstacle.z - distance }));
+      remainingObstacles.push(...nextBatch);
+      nextObstacleIndex += batchSize;
+    }
+  }
+
   return {
     x,
     y,
@@ -119,6 +139,8 @@ export function stepSimulation(
     distance,
     score: Math.floor(distance * 10),
     status: crashed ? "crashed" : "running",
-    obstacles: obstacles.filter((obstacle) => obstacle.z > -3)
+    obstacles: remainingObstacles,
+    nextObstacleIndex,
+    courseSeed: previous.courseSeed
   };
 }
