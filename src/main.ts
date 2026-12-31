@@ -15,6 +15,7 @@ import {
   createInitialState,
   generateObstacleCourse,
   getHazardGuidance,
+  getCourseDifficulty,
   stepSimulation,
   type InputState,
   type Obstacle,
@@ -30,6 +31,7 @@ const hazardWarning = document.querySelector<HTMLElement>("#hazard-warning")!;
 const hazardName = document.querySelector<HTMLElement>("#hazard-name")!;
 const hazardAction = document.querySelector<HTMLElement>("#hazard-action")!;
 const hazardDistance = document.querySelector<HTMLElement>("#hazard-distance")!;
+const courseThreat = document.querySelector<HTMLElement>("#course-threat")!;
 if (!canvas) throw new Error("Game canvas is missing.");
 
 const engine = new Engine(canvas, true, {
@@ -197,10 +199,15 @@ function render(): void {
       hazardWarning.hidden = false;
       hazardName.textContent = guidance.label;
       hazardAction.textContent = guidance.instruction;
-      hazardDistance.textContent = `IN ${(upcomingHazard.z / 10).toFixed(1)}s`;
+      const currentDifficulty = getCourseDifficulty(state.distance);
+      hazardDistance.textContent = `IN ${(upcomingHazard.z / currentDifficulty.worldSpeed).toFixed(1)}s`;
     } else {
       hazardWarning.hidden = true;
     }
+    const difficulty = getCourseDifficulty(state.distance);
+    courseThreat.textContent = difficulty.distanceToNextTier === null
+      ? `THREAT ${String(difficulty.level).padStart(2, "0")} · MAX THREAT`
+      : `THREAT ${String(difficulty.level).padStart(2, "0")} · ${Math.ceil(difficulty.distanceToNextTier)}m TO SURGE`;
     scoreElement.textContent = String(state.score).padStart(5, "0");
     const energyPercent = Math.round(state.boostEnergy);
     boostFill.style.width = `${energyPercent}%`;

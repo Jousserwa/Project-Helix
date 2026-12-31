@@ -3,6 +3,7 @@ import {
   createInitialState,
   generateObstacleCourse,
   getHazardGuidance,
+  getCourseDifficulty,
   stepSimulation,
   type InputState,
   type Obstacle
@@ -95,6 +96,30 @@ describe("runner simulation", () => {
       .toEqual({ label: "ENERGY PILLAR", instruction: "SHIFT LANE" });
     expect(getHazardGuidance({ id: "u", x: 0, y: 1, width: 1, height: 1, z: 10 }))
       .toEqual({ label: "UNKNOWN HAZARD", instruction: "AVOID" });
+  });
+
+  it("raises course speed in six controlled tiers and then caps it", () => {
+    expect(getCourseDifficulty(0)).toEqual({
+      tier: 0, level: 1, worldSpeed: 10, distanceToNextTier: 250
+    });
+    expect(getCourseDifficulty(249.9).level).toBe(1);
+    expect(getCourseDifficulty(250)).toEqual({
+      tier: 1, level: 2, worldSpeed: 10.8, distanceToNextTier: 250
+    });
+    expect(getCourseDifficulty(1250)).toEqual({
+      tier: 5, level: 6, worldSpeed: 14, distanceToNextTier: null
+    });
+    expect(getCourseDifficulty(-10).level).toBe(1);
+  });
+
+  it("uses the current difficulty speed for both distance and obstacle movement", () => {
+    const obstacle: Obstacle = {
+      id: "speed-check", x: 4.2, y: 1.5, width: 0.5, height: 0.5, z: 20
+    };
+    const start = { ...createInitialState([obstacle]), distance: 250, x: 4.2 };
+    const next = stepSimulation(start, neutral, 0.05);
+    expect(next.distance - start.distance).toBeCloseTo(0.54);
+    expect(next.obstacles[0].z).toBeCloseTo(19.46);
   });
 
   it("generates repeatable obstacle courses from a seed", () => {

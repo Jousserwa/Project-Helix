@@ -50,6 +50,24 @@ export const DEFAULT_CONFIG: Readonly<SimulationConfig> = Object.freeze({
   boostRechargePerSecond: 24
 });
 
+export interface CourseDifficulty {
+  tier: number;
+  level: number;
+  worldSpeed: number;
+  distanceToNextTier: number | null;
+}
+
+export function getCourseDifficulty(distance: number, baseWorldSpeed = DEFAULT_CONFIG.worldSpeed): CourseDifficulty {
+  const tier = Math.min(5, Math.floor(Math.max(0, distance) / 250));
+  const nextThreshold = (tier + 1) * 250;
+  return {
+    tier,
+    level: tier + 1,
+    worldSpeed: baseWorldSpeed + tier * 0.8,
+    distanceToNextTier: tier === 5 ? null : Math.max(0, nextThreshold - Math.max(0, distance))
+  };
+}
+
 export function generateObstacleCourse(count = 18, seed = 0x4e454f): Obstacle[] {
   // Small seeded PRNG keeps courses reproducible in tests and replay data.
   let value = seed >>> 0;
@@ -139,10 +157,12 @@ export function stepSimulation(
   const y = Math.max(0.35, previous.y + velocityY * dt);
   if (y === 0.35 && velocityY < 0) velocityY = 0;
 
-  const distance = previous.distance + config.worldSpeed * dt;
+  const difficulty = getCourseDifficulty(previous.distance, config.worldSpeed);
+  const worldSpeed = difficulty.worldSpeed;
+  const distance = previous.distance + worldSpeed * dt;
   const obstacles = previous.obstacles.map((obstacle) => ({
     ...obstacle,
-    z: obstacle.z - config.worldSpeed * dt
+    z: obstacle.z - worldSpeed * dt
   }));
 
   const pilot = { halfWidth: 0.42, halfHeight: 0.48 };
