@@ -21,3 +21,11 @@ html, body, #app { width: 100%; height: 100%; margin: 0; overflow: hidden; }
 #touch-controls button[data-control="boost"] { min-width: 104px; border-color: #ff36c8aa; color: #fff; }
 #touch-controls button:active { background: #173b50; transform: scale(.97); }
 @media (min-width: 800px) { #touch-controls { opacity: .55; } #message { bottom: 28px; } }
+
+#boost-status { position: absolute; top: max(86px, calc(env(safe-area-inset-top) + 66px)); right: 20px; width: min(154px, 38vw); }
+.boost-label { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; color: #a9badb; font-size: 8px; font-weight: 800; letter-spacing: .13em; }
+.boost-label strong { color: #f5fbff; font-size: 10px; font-variant-numeric: tabular-nums; }
+#boost-meter { height: 7px; overflow: hidden; border: 1px solid #6d8da866; border-radius: 99px; background: #080e20dd; box-shadow: 0 0 12px #00d9f51a; }
+#boost-fill { width: 100%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #00a9e8, #35f5ff); box-shadow: 0 0 12px #00dfffaa; transition: width 90ms linear, background 180ms ease; }
+#boost-fill[data-level="mid"] { background: linear-gradient(90deg, #e1a52a, #ffe16b); }
+#boost-fill[data-level="low"] { background: linear-gradient(90deg, #e8348e, #ff65b6); }
