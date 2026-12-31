@@ -87,7 +87,8 @@ for (const obstacle of obstacles) {
 }
 
 const input: InputState = { left: false, right: false, boost: false };
-let state: SimulationState = createInitialState(obstacles);
+const COURSE_SEED = 0x4e454f;
+let state: SimulationState = createInitialState(obstacles, COURSE_SEED);
 let lastFrame = performance.now();
 
 function setKey(key: string, pressed: boolean): void {
@@ -129,7 +130,7 @@ document.querySelectorAll<HTMLButtonElement>("[data-control]").forEach((button) 
 });
 
 function restart(): void {
-  state = createInitialState(obstacles);
+  state = createInitialState(obstacles, COURSE_SEED);
   for (const obstacle of obstacles) {
     const mesh = obstacleMeshes.get(obstacle.id);
     if (mesh) {
