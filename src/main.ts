@@ -76,11 +76,17 @@ hazardMaterial.emissiveColor = new Color3(0.55, 0.01, 0.22);
 
 const obstacleMeshes = new Map<string, Mesh>();
 function createObstacleMesh(obstacle: Obstacle): Mesh {
-  const mesh = MeshBuilder.CreateBox(obstacle.id, {
-    width: obstacle.width,
-    height: obstacle.height,
-    depth: 0.9
-  }, scene);
+  const mesh = obstacle.kind === "pillar"
+    ? MeshBuilder.CreateCylinder(obstacle.id, {
+        height: obstacle.height,
+        diameter: obstacle.width,
+        tessellation: 8
+      }, scene)
+    : MeshBuilder.CreateBox(obstacle.id, {
+        width: obstacle.width,
+        height: obstacle.height,
+        depth: obstacle.kind === "beam" ? 1.25 : 0.9
+      }, scene);
   mesh.position.set(obstacle.x, obstacle.y, obstacle.z);
   mesh.material = hazardMaterial;
   obstacleMeshes.set(obstacle.id, mesh);
