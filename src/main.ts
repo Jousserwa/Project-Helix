@@ -10,6 +10,7 @@ import { Scene } from "@babylonjs/core/scene";
 import { createPilotRig, animatePilot } from "./game/pilot";
 import { loadCharacterGlb, playCharacterAnimation, type LoadedCharacter } from "./game/characterAssets";
 import { createBlackoutTrack } from "./game/world";
+import { getBlackoutGridEvent } from "./game/blackoutEvents";
 import "./style.css";
 import {
   createInitialState,
@@ -32,6 +33,7 @@ const hazardName = document.querySelector<HTMLElement>("#hazard-name")!;
 const hazardAction = document.querySelector<HTMLElement>("#hazard-action")!;
 const hazardDistance = document.querySelector<HTMLElement>("#hazard-distance")!;
 const courseThreat = document.querySelector<HTMLElement>("#course-threat")!;
+const worldEvent = document.querySelector<HTMLElement>("#world-event")!;
 if (!canvas) throw new Error("Game canvas is missing.");
 
 const engine = new Engine(canvas, true, {
@@ -164,6 +166,11 @@ function render(): void {
   if (state.status === "running") {
     state = stepSimulation(state, input, dt);
     updateBlackoutTrack(state.distance);
+    const gridEvent = getBlackoutGridEvent(state.distance);
+    worldEvent.textContent = gridEvent.secondsUntilSurge === null
+      ? gridEvent.label
+      : `${gridEvent.label} · ${gridEvent.secondsUntilSurge.toFixed(1)}s`; 
+    worldEvent.dataset.phase = gridEvent.phase;
     const targetBank = input.left ? 0.16 : input.right ? -0.16 : 0;
     if (importedPilot) {
       importedPilot.root.position.x = state.x;

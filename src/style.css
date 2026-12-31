@@ -38,3 +38,11 @@ html, body, #app { width: 100%; height: 100%; margin: 0; overflow: hidden; }
 #boost-fill { width: 100%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #00a9e8, #35f5ff); box-shadow: 0 0 12px #00dfffaa; transition: width 90ms linear, background 180ms ease; }
 #boost-fill[data-level="mid"] { background: linear-gradient(90deg, #e1a52a, #ffe16b); }
 #boost-fill[data-level="low"] { background: linear-gradient(90deg, #e8348e, #ff65b6); }
+
+#world-event { position: absolute; top: max(77px, calc(env(safe-area-inset-top) + 59px)); left: 20px; color: #8ca9c8; font-size: 8px; font-weight: 850; letter-spacing: .12em; text-shadow: 0 0 12px #00d9f522; transition: color 180ms ease, text-shadow 180ms ease; }
+#world-event[data-phase="warning"] { color: #ff9a54; text-shadow: 0 0 14px #ff8b3c88; }
+#world-event[data-phase="surge"] { color: #ff5acb; text-shadow: 0 0 18px #ff2fcaaa; animation: grid-surge-pulse 650ms ease-in-out infinite alternate; }
+#world-event[data-phase="recovery"] { color: #73e9ff; text-shadow: 0 0 14px #20cfff77; }
+@keyframes grid-surge-pulse { from { opacity: .68; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { #world-event[data-phase="surge"] { animation: none; } }
+@media (max-width: 380px) { #world-event { left: 12px; font-size: 7px; } }

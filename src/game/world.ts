@@ -4,6 +4,7 @@ import { Scene } from "@babylonjs/core/scene";
 import { StandardMaterial } from "@babylonjs/core/Materials/standardMaterial";
 import { getLoopingWorldZ } from "./worldMotion";
 import { Mesh } from "@babylonjs/core/Meshes/mesh";
+import { getBlackoutGridEvent } from "./blackoutEvents";
 
 function makeMaterial(scene: Scene, name: string, color: Color3, glow: Color3): StandardMaterial {
   const material = new StandardMaterial(name, scene);
@@ -33,7 +34,9 @@ export function createBlackoutTrack(scene: Scene): (distance: number) => void {
   const structureMaterial = makeMaterial(scene, "blackout-structures", new Color3(0.025, 0.035, 0.09), new Color3(0.025, 0.04, 0.12));
   const transitMaterial = makeMaterial(scene, "blackout-transit-metal", new Color3(0.055, 0.07, 0.14), new Color3(0.025, 0.035, 0.09));
   const magentaMaterial = makeMaterial(scene, "blackout-warning-magenta", new Color3(0.55, 0.025, 0.24), new Color3(0.75, 0.015, 0.22));
+  const eventGlowMaterial = makeMaterial(scene, "blackout-grid-event-glow", new Color3(0.08, 0.35, 0.65), new Color3(0.04, 0.2, 0.5));
   const scrollingMeshes: Array<{ mesh: Mesh; baseZ: number }> = [];
+  const eventLamps: Mesh[] = [];
   const trackBox = (
     name: string,
     dimensions: { width: number; height: number; depth: number },
@@ -105,6 +108,11 @@ export function createBlackoutTrack(scene: Scene): (distance: number) => void {
       trackBox(`transit-warning-lamp-${index}-${side}`, {
         width: 0.18, height: 0.12, depth: 0.18
       }, [side * 5.9, top - 0.28, z - 0.42], magentaMaterial);
+      const eventLamp = addBox(scene, `transit-grid-event-${index}-${side}`, {
+        width: 0.24, height: 0.16, depth: 0.24
+      }, [side * 5.9, top - 0.55, z + 0.18], eventGlowMaterial);
+      eventLamps.push(eventLamp);
+      scrollingMeshes.push({ mesh: eventLamp, baseZ: z + 0.18 });
     }
   }
 
@@ -122,5 +130,12 @@ export function createBlackoutTrack(scene: Scene): (distance: number) => void {
     for (const { mesh, baseZ } of scrollingMeshes) {
       mesh.position.z = getLoopingWorldZ(baseZ, distance, 240);
     }
+    const event = getBlackoutGridEvent(distance);
+    const glow = 0.12 + event.intensity * 1.25;
+    eventGlowMaterial.emissiveColor = new Color3(0.02 * glow, 0.12 * glow, 0.28 * glow);
+    eventGlowMaterial.diffuseColor = event.phase === "surge"
+      ? new Color3(0.08, 0.42, 0.95)
+      : new Color3(0.035, 0.18, 0.34);
+    for (const lamp of eventLamps) lamp.visibility = event.phase === "stable" ? 0.35 : 1;
   };
 }
