@@ -105,6 +105,11 @@ window.addEventListener("blur", () => {
   input.left = false; input.right = false; input.boost = false;
 });
 
+// Prevent Android's long-press text-selection and context menus on game controls.
+const touchControls = document.querySelector<HTMLElement>("#touch-controls");
+touchControls?.addEventListener("contextmenu", (event) => event.preventDefault());
+touchControls?.addEventListener("selectstart", (event) => event.preventDefault());
+
 document.querySelectorAll<HTMLButtonElement>("[data-control]").forEach((button) => {
   const control = button.dataset.control;
   const set = (pressed: boolean) => {
