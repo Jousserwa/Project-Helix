@@ -20,9 +20,9 @@ import {
 } from "./game/simulation";
 
 const canvas = document.querySelector<HTMLCanvasElement>("#game-canvas");
-const scoreElement = document.querySelector<HTMLElement>("#score");
-const messageElement = document.querySelector<HTMLElement>("#message");
-if (!canvas || !scoreElement || !messageElement) throw new Error("Game UI elements are missing.");
+const scoreElement = document.querySelector<HTMLElement>("#score")!;
+const messageElement = document.querySelector<HTMLElement>("#message")!;
+if (!canvas) throw new Error("Game canvas is missing.");
 
 const engine = new Engine(canvas, true, {
   preserveDrawingBuffer: false,
@@ -48,7 +48,7 @@ camera.inputs.clear();
 
 new HemisphericLight("ambient", new Vector3(0, 1, 0), scene).intensity = 0.8;
 
-function material(name: string, color: Color3, emissive = Color3.Black): StandardMaterial {
+function material(name: string, color: Color3, emissive = Color3.Black()): StandardMaterial {
   const result = new StandardMaterial(name, scene);
   result.diffuseColor = color;
   result.emissiveColor = emissive;
