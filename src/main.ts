@@ -6,7 +6,6 @@ import {
   HemisphericLight,
   Mesh,
   MeshBuilder,
-  PBRMaterial,
   Scene,
   StandardMaterial,
   Vector3
@@ -122,6 +121,7 @@ document.querySelectorAll<HTMLButtonElement>("[data-control]").forEach((button) 
   };
   button.addEventListener("pointerdown", (event) => {
     event.preventDefault();
+    if (state.status === "crashed") restart();
     button.setPointerCapture(event.pointerId);
     set(true);
   });
@@ -134,7 +134,10 @@ function restart(): void {
   state = createInitialState(obstacles);
   for (const obstacle of obstacles) {
     const mesh = obstacleMeshes.get(obstacle.id);
-    if (mesh) mesh.position.z = obstacle.z;
+    if (mesh) {
+      mesh.position.z = obstacle.z;
+      mesh.setEnabled(true);
+    }
   }
   messageElement.textContent = "TAP / SPACE TO BOOST · A/D OR ←/→ TO MOVE";
   lastFrame = performance.now();
@@ -149,9 +152,13 @@ function render(): void {
     state = stepSimulation(state, input, dt);
     pilot.position.x = state.x;
     pilot.position.y = state.y;
+    const activeObstacleIds = new Set(state.obstacles.map((obstacle) => obstacle.id));
     for (const obstacle of state.obstacles) {
       const mesh = obstacleMeshes.get(obstacle.id);
       if (mesh) mesh.position.z = obstacle.z;
+    }
+    for (const [id, mesh] of obstacleMeshes) {
+      if (!activeObstacleIds.has(id)) mesh.setEnabled(false);
     }
     scoreElement.textContent = String(state.score).padStart(5, "0");
     if (state.status === "crashed") {
@@ -165,8 +172,3 @@ function render(): void {
 engine.runRenderLoop(render);
 window.addEventListener("resize", () => engine.resize());
 
-if ("serviceWorker" in navigator && import.meta.env.PROD) {
-  window.addEventListener("load", () => {
-    void navigator.serviceWorker.register("/sw.js").catch(() => undefined);
-  });
-}
