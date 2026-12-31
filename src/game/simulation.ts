@@ -21,6 +21,8 @@ export interface SimulationConfig {
   maxFallSpeed: number;
   worldSpeed: number;
   collisionDepth: number;
+  boostDrainPerSecond: number;
+  boostRechargePerSecond: number;
 }
 
 export interface SimulationState {
@@ -33,6 +35,8 @@ export interface SimulationState {
   obstacles: Obstacle[];
   nextObstacleIndex: number;
   courseSeed?: number;
+  boostEnergy: number;
+  boostLocked: boolean;
 }
 
 export const DEFAULT_CONFIG: Readonly<SimulationConfig> = Object.freeze({
@@ -41,7 +45,9 @@ export const DEFAULT_CONFIG: Readonly<SimulationConfig> = Object.freeze({
   boostAcceleration: 30,
   maxFallSpeed: 14,
   worldSpeed: 10,
-  collisionDepth: 1.15
+  collisionDepth: 1.15,
+  boostDrainPerSecond: 38,
+  boostRechargePerSecond: 24
 });
 
 export function generateObstacleCourse(count = 18, seed = 0x4e454f): Obstacle[] {
@@ -87,7 +93,9 @@ export function createInitialState(obstacles: Obstacle[] = [], courseSeed?: numb
     status: "running",
     obstacles: obstacles.map((obstacle) => ({ ...obstacle })),
     nextObstacleIndex: obstacles.length,
-    courseSeed
+    courseSeed,
+    boostEnergy: 100,
+    boostLocked: false
   };
 }
 
@@ -104,8 +112,15 @@ export function stepSimulation(
   const direction = Number(input.right) - Number(input.left);
   const x = Math.max(-4.2, Math.min(4.2, previous.x + direction * config.horizontalSpeed * dt));
 
+  const boostLocked = previous.boostLocked && input.boost;
+  const boostActive = input.boost && previous.boostEnergy > 0 && !previous.boostLocked;
+  const boostEnergy = Math.max(0, Math.min(100,
+    previous.boostEnergy + (boostActive ? -config.boostDrainPerSecond : config.boostRechargePerSecond) * dt
+  ));
+  const nextBoostLocked = boostActive && boostEnergy <= 0 ? true : boostLocked;
+
   let velocityY = previous.velocityY - config.gravity * dt;
-  if (input.boost) velocityY += config.boostAcceleration * dt;
+  if (boostActive) velocityY += config.boostAcceleration * dt;
   velocityY = Math.max(-config.maxFallSpeed, Math.min(9, velocityY));
   const y = Math.max(0.35, previous.y + velocityY * dt);
   if (y === 0.35 && velocityY < 0) velocityY = 0;
@@ -149,6 +164,8 @@ export function stepSimulation(
     status: crashed ? "crashed" : "running",
     obstacles: remainingObstacles,
     nextObstacleIndex,
-    courseSeed: previous.courseSeed
+    courseSeed: previous.courseSeed,
+    boostEnergy,
+    boostLocked: nextBoostLocked
   };
 }
