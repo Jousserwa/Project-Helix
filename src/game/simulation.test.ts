@@ -52,6 +52,17 @@ describe("runner simulation", () => {
     expect(course.every((gate, index) => gate.z === 15 + index * 11)).toBe(true);
   });
 
+  it("streams deterministic new obstacle waves before the course runs out", () => {
+    const seed = 0x4e454f;
+    const initialCourse = generateObstacleCourse(18, seed);
+    let state = createInitialState(initialCourse, seed);
+    for (let frame = 0; frame < 110; frame += 1) state = stepSimulation(state, neutral, 0.05);
+
+    expect(state.nextObstacleIndex).toBeGreaterThan(initialCourse.length);
+    expect(state.obstacles.some((obstacle) => obstacle.z > 200)).toBe(true);
+    expect(state.obstacles.every((obstacle) => obstacle.z > -3)).toBe(true);
+  });
+
   it("does not advance a crashed simulation", () => {
     const crashed = { ...createInitialState(), status: "crashed" as const };
     expect(stepSimulation(crashed, neutral, 0.05)).toBe(crashed);
