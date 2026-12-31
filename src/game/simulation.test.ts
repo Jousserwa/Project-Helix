@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   createInitialState,
+  generateObstacleCourse,
   stepSimulation,
   type InputState,
   type Obstacle
@@ -37,6 +38,18 @@ describe("runner simulation", () => {
     };
     const next = stepSimulation(createInitialState([obstacle]), neutral, 0.01);
     expect(next.status).toBe("crashed");
+  });
+
+  it("generates repeatable obstacle courses from a seed", () => {
+    expect(generateObstacleCourse(12, 1234)).toEqual(generateObstacleCourse(12, 1234));
+    expect(generateObstacleCourse(12, 1234)).not.toEqual(generateObstacleCourse(12, 4321));
+  });
+
+  it("keeps generated gates inside the three playable lanes", () => {
+    const course = generateObstacleCourse(30, 99);
+    expect(course).toHaveLength(30);
+    expect(course.every((gate) => [-2.8, 0, 2.8].includes(gate.x))).toBe(true);
+    expect(course.every((gate, index) => gate.z === 15 + index * 11)).toBe(true);
   });
 
   it("does not advance a crashed simulation", () => {
