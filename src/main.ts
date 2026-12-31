@@ -8,11 +8,13 @@ import {
   MeshBuilder,
   Scene,
   StandardMaterial,
+  TransformNode,
   Vector3
 } from "@babylonjs/core";
 import "./style.css";
 import {
   createInitialState,
+  generateObstacleCourse,
   stepSimulation,
   type InputState,
   type Obstacle,
@@ -56,6 +58,8 @@ function material(name: string, color: Color3, emissive = Color3.Black()): Stand
 }
 
 const pilotMat = material("pilot-cyan", new Color3(0.05, 0.8, 1), new Color3(0.02, 0.45, 0.8));
+const pilotDarkMat = material("pilot-outline", new Color3(0.008, 0.012, 0.035));
+const visorMat = material("pilot-visor", new Color3(0.03, 0.1, 0.2), new Color3(0.01, 0.45, 0.8));
 const magentaMat = material("hazard-magenta", new Color3(0.9, 0.05, 0.55), new Color3(0.55, 0.01, 0.22));
 const floorMat = material("floor", new Color3(0.035, 0.055, 0.12), new Color3(0.015, 0.025, 0.08));
 const railMat = material("rails", new Color3(0.02, 0.45, 0.62), new Color3(0.01, 0.3, 0.5));
@@ -70,16 +74,54 @@ for (const x of [-4.8, 4.8]) {
   rail.material = railMat;
 }
 
-const pilot = MeshBuilder.CreateCapsule("pilot-proxy", { radius: 0.38, height: 1.35 }, scene);
+const pilot = new TransformNode("neon-rush-pilot", scene);
 pilot.position.set(0, 1.5, 0);
-pilot.material = pilotMat;
 
-const obstacles: Obstacle[] = [
-  { id: "gate-a", x: -1.7, y: 1.45, width: 1.5, height: 2.2, z: 14 },
-  { id: "gate-b", x: 1.7, y: 2.3, width: 1.5, height: 1.3, z: 25 },
-  { id: "gate-c", x: 0, y: 1.4, width: 1.5, height: 2.2, z: 36 },
-  { id: "gate-d", x: -2.7, y: 2.4, width: 1.2, height: 1.2, z: 47 }
-];
+function pilotPart(name: string, mesh: Mesh, position: Vector3, material: StandardMaterial): Mesh {
+  mesh.name = name;
+  mesh.parent = pilot;
+  mesh.position.copyFrom(position);
+  mesh.material = material;
+  return mesh;
+}
+
+// A procedural silhouette placeholder: dark armor shell, cyan plates and a forward-facing visor.
+// This is intentionally modular so a production rigged model can replace it later.
+pilotPart("pilot-body-shell",
+  MeshBuilder.CreateCapsule("body-shell", { radius: 0.34, height: 1.18 }, scene),
+  new Vector3(0, 0, 0), pilotDarkMat);
+pilotPart("pilot-chest-plate",
+  MeshBuilder.CreateBox("chest-plate", { width: 0.52, height: 0.42, depth: 0.24 }, scene),
+  new Vector3(0, 0.08, 0.16), pilotMat);
+pilotPart("pilot-helmet-shell",
+  MeshBuilder.CreateSphere("helmet-shell", { diameter: 0.76, segments: 12 }, scene),
+  new Vector3(0, 0.62, 0.02), pilotDarkMat);
+pilotPart("pilot-visor",
+  MeshBuilder.CreateBox("visor", { width: 0.52, height: 0.2, depth: 0.1 }, scene),
+  new Vector3(0, 0.65, 0.34), visorMat);
+pilotPart("pilot-left-shoulder",
+  MeshBuilder.CreateSphere("left-shoulder", { diameter: 0.38, segments: 10 }, scene),
+  new Vector3(-0.39, 0.22, 0.04), pilotMat);
+pilotPart("pilot-right-shoulder",
+  MeshBuilder.CreateSphere("right-shoulder", { diameter: 0.38, segments: 10 }, scene),
+  new Vector3(0.39, 0.22, 0.04), pilotMat);
+pilotPart("pilot-backpack",
+  MeshBuilder.CreateBox("backpack", { width: 0.48, height: 0.55, depth: 0.28 }, scene),
+  new Vector3(0, 0.04, -0.3), pilotDarkMat);
+pilotPart("pilot-left-fin",
+  MeshBuilder.CreateBox("left-fin", { width: 0.18, height: 0.68, depth: 0.42 }, scene),
+  new Vector3(-0.42, -0.02, -0.24), pilotMat);
+pilotPart("pilot-right-fin",
+  MeshBuilder.CreateBox("right-fin", { width: 0.18, height: 0.68, depth: 0.42 }, scene),
+  new Vector3(0.42, -0.02, -0.24), pilotMat);
+pilotPart("pilot-left-thruster",
+  MeshBuilder.CreateCylinder("left-thruster", { height: 0.48, diameter: 0.2 }, scene),
+  new Vector3(-0.16, -0.42, -0.3), visorMat);
+pilotPart("pilot-right-thruster",
+  MeshBuilder.CreateCylinder("right-thruster", { height: 0.48, diameter: 0.2 }, scene),
+  new Vector3(0.16, -0.42, -0.3), visorMat);
+
+const obstacles: Obstacle[] = generateObstacleCourse(18, 0x4e454f);
 
 const obstacleMeshes = new Map<string, Mesh>();
 for (const obstacle of obstacles) {
@@ -152,6 +194,7 @@ function render(): void {
     state = stepSimulation(state, input, dt);
     pilot.position.x = state.x;
     pilot.position.y = state.y;
+    pilot.rotation.z += ((input.left ? 0.16 : input.right ? -0.16 : 0) - pilot.rotation.z) * Math.min(1, dt * 9);
     const activeObstacleIds = new Set(state.obstacles.map((obstacle) => obstacle.id));
     for (const obstacle of state.obstacles) {
       const mesh = obstacleMeshes.get(obstacle.id);
