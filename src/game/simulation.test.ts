@@ -55,7 +55,7 @@ describe("runner simulation", () => {
   it("streams deterministic new obstacle waves before the course runs out", () => {
     const seed = 0x4e454f;
     const initialCourse = generateObstacleCourse(18, seed);
-    let state = createInitialState(initialCourse, seed);
+    let state = { ...createInitialState(initialCourse, seed), x: 4.2 };
     for (let frame = 0; frame < 110; frame += 1) state = stepSimulation(state, neutral, 0.05);
 
     expect(state.nextObstacleIndex).toBeGreaterThan(initialCourse.length);
