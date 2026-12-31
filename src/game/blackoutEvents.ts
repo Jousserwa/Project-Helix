@@ -16,9 +16,12 @@ const PHASES: ReadonlyArray<{ start: number; end: number; phase: BlackoutGridPha
   { start: 160, end: 180, phase: "stable", label: "GRID NOMINAL", intensity: 0.18 }
 ];
 
-export function getBlackoutGridEvent(distance: number): BlackoutGridEvent {
+export function getBlackoutGridEvent(distance: number, worldSpeed = 10): BlackoutGridEvent {
   if (!Number.isFinite(distance) || distance < 0) {
     throw new RangeError("Blackout event distance must be a finite non-negative number.");
+  }
+  if (!Number.isFinite(worldSpeed) || worldSpeed <= 0) {
+    throw new RangeError("Blackout event world speed must be finite and positive.");
   }
 
   const cyclePosition = distance % GRID_EVENT_CYCLE;
@@ -30,6 +33,6 @@ export function getBlackoutGridEvent(distance: number): BlackoutGridEvent {
     intensity: current.intensity,
     secondsUntilSurge: current.phase === "warning" || current.phase === "surge"
       ? null
-      : (surgeStart - cyclePosition) / 10
+      : (surgeStart - cyclePosition) / worldSpeed
   };
 }

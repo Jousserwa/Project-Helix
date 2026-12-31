@@ -166,10 +166,11 @@ function render(): void {
   if (state.status === "running") {
     state = stepSimulation(state, input, dt);
     updateBlackoutTrack(state.distance);
-    const gridEvent = getBlackoutGridEvent(state.distance);
+    const eventSpeed = getCourseDifficulty(state.distance).worldSpeed;
+    const gridEvent = getBlackoutGridEvent(state.distance, eventSpeed);
     worldEvent.textContent = gridEvent.secondsUntilSurge === null
       ? gridEvent.label
-      : `${gridEvent.label} · ${gridEvent.secondsUntilSurge.toFixed(1)}s`; 
+      : `${gridEvent.label} · ${gridEvent.secondsUntilSurge.toFixed(1)}s`;
     worldEvent.dataset.phase = gridEvent.phase;
     const targetBank = input.left ? 0.16 : input.right ? -0.16 : 0;
     if (importedPilot) {

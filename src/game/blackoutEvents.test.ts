@@ -24,7 +24,18 @@ describe("BLACKOUT transit grid events", () => {
     expect(getBlackoutGridEvent(160).phase).toBe("stable");
   });
 
-  it("repeats predictably and rejects invalid distance", () => {
+  it("uses the current course speed for the countdown", () => {
+    expect(getBlackoutGridEvent(0, 10.8).secondsUntilSurge).toBeCloseTo(120 / 10.8);
+    expect(getBlackoutGridEvent(0, 14).secondsUntilSurge).toBeCloseTo(120 / 14);
+  });
+
+  it("rejects invalid speed as well as invalid distance", () => {
+    expect(() => getBlackoutGridEvent(0, 0)).toThrow(RangeError);
+    expect(() => getBlackoutGridEvent(0, Number.NaN)).toThrow(RangeError);
+    expect(() => getBlackoutGridEvent(-1)).toThrow(RangeError);
+  });
+
+  it("repeats predictably", () => {
     expect(getBlackoutGridEvent(180)).toEqual(getBlackoutGridEvent(0));
     expect(getBlackoutGridEvent(300)).toEqual(getBlackoutGridEvent(120));
     expect(() => getBlackoutGridEvent(-1)).toThrow(RangeError);
