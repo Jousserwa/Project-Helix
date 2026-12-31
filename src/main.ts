@@ -75,7 +75,7 @@ hazardMaterial.diffuseColor = new Color3(0.9, 0.05, 0.55);
 hazardMaterial.emissiveColor = new Color3(0.55, 0.01, 0.22);
 
 const obstacleMeshes = new Map<string, Mesh>();
-for (const obstacle of obstacles) {
+function createObstacleMesh(obstacle: Obstacle): Mesh {
   const mesh = MeshBuilder.CreateBox(obstacle.id, {
     width: obstacle.width,
     height: obstacle.height,
@@ -84,7 +84,9 @@ for (const obstacle of obstacles) {
   mesh.position.set(obstacle.x, obstacle.y, obstacle.z);
   mesh.material = hazardMaterial;
   obstacleMeshes.set(obstacle.id, mesh);
+  return mesh;
 }
+for (const obstacle of obstacles) createObstacleMesh(obstacle);
 
 const input: InputState = { left: false, right: false, boost: false };
 const COURSE_SEED = 0x4e454f;
@@ -131,13 +133,9 @@ document.querySelectorAll<HTMLButtonElement>("[data-control]").forEach((button) 
 
 function restart(): void {
   state = createInitialState(obstacles, COURSE_SEED);
-  for (const obstacle of obstacles) {
-    const mesh = obstacleMeshes.get(obstacle.id);
-    if (mesh) {
-      mesh.position.z = obstacle.z;
-      mesh.setEnabled(true);
-    }
-  }
+  for (const mesh of obstacleMeshes.values()) mesh.dispose();
+  obstacleMeshes.clear();
+  for (const obstacle of obstacles) createObstacleMesh(obstacle);
   messageElement.textContent = "TAP / SPACE TO BOOST · A/D OR ←/→ TO MOVE";
   lastFrame = performance.now();
 }
@@ -166,11 +164,16 @@ function render(): void {
     }
     const activeObstacleIds = new Set(state.obstacles.map((obstacle) => obstacle.id));
     for (const obstacle of state.obstacles) {
-      const mesh = obstacleMeshes.get(obstacle.id);
-      if (mesh) mesh.position.z = obstacle.z;
+      const mesh = obstacleMeshes.get(obstacle.id) ?? createObstacleMesh(obstacle);
+      mesh.position.set(obstacle.x, obstacle.y, obstacle.z);
+      mesh.setEnabled(true);
     }
+    // Dispose passed hazards instead of retaining an ever-growing mesh cache.
     for (const [id, mesh] of obstacleMeshes) {
-      if (!activeObstacleIds.has(id)) mesh.setEnabled(false);
+      if (!activeObstacleIds.has(id)) {
+        mesh.dispose();
+        obstacleMeshes.delete(id);
+      }
     }
     scoreElement.textContent = String(state.score).padStart(5, "0");
     if (state.status === "crashed") {
