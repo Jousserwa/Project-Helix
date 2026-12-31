@@ -10,14 +10,14 @@
 html, body, #app { width: 100%; height: 100%; margin: 0; overflow: hidden; }
 #app { position: relative; background: #070914; }
 #game-canvas { display: block; width: 100%; height: 100%; touch-action: none; outline: none; }
-#hud { position: absolute; inset: 0; pointer-events: none; padding: max(18px, env(safe-area-inset-top)) 20px 20px; }
+#hud { position: absolute; inset: 0; pointer-events: none; padding: max(18px, env(safe-area-inset-top)) 20px 20px; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .brand { font-size: 15px; font-weight: 900; letter-spacing: .22em; text-shadow: 0 0 18px #00eaff; }
 .brand span { display: block; margin-top: 5px; color: #9aa8c9; font-size: 9px; letter-spacing: .25em; }
 .score { position: absolute; top: max(20px, env(safe-area-inset-top)); right: 20px; color: #9aa8c9; font-size: 10px; letter-spacing: .16em; }
 .score strong { display: block; margin-top: 5px; color: #fff; font-size: 22px; text-align: right; }
 #message { position: absolute; left: 50%; bottom: max(105px, env(safe-area-inset-bottom) + 90px); width: max-content; max-width: calc(100% - 32px); transform: translateX(-50%); color: #c9d5f3; font-size: 10px; letter-spacing: .12em; text-align: center; text-shadow: 0 2px 8px #000; }
-#touch-controls { position: absolute; left: 0; right: 0; bottom: max(18px, env(safe-area-inset-bottom)); display: flex; justify-content: center; align-items: center; gap: 14px; padding: 0 18px; }
-#touch-controls button { min-width: 62px; min-height: 52px; border: 1px solid #00d9f566; border-radius: 14px; background: #10172acc; color: #eafcff; font: inherit; font-weight: 800; box-shadow: 0 0 20px #00c8e522; touch-action: none; }
+#touch-controls { position: absolute; left: 0; right: 0; bottom: max(18px, env(safe-area-inset-bottom)); display: flex; justify-content: center; align-items: center; gap: 14px; padding: 0 18px; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+#touch-controls button { min-width: 62px; min-height: 52px; border: 1px solid #00d9f566; border-radius: 14px; background: #10172acc; color: #eafcff; font: inherit; font-weight: 800; box-shadow: 0 0 20px #00c8e522; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
 #touch-controls button[data-control="boost"] { min-width: 104px; border-color: #ff36c8aa; color: #fff; }
 #touch-controls button:active { background: #173b50; transform: scale(.97); }
 @media (min-width: 800px) { #touch-controls { opacity: .55; } #message { bottom: 28px; } }
