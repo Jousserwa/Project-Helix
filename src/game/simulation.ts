@@ -11,6 +11,7 @@ export interface Obstacle {
   width: number;
   height: number;
   z: number;
+  kind?: "block" | "pillar" | "beam";
 }
 
 export interface SimulationConfig {
@@ -57,13 +58,20 @@ export function generateObstacleCourse(count = 18, seed = 0x4e454f): Obstacle[] 
     let lane = Math.floor(random() * lanes.length);
     if (lane === previousLane) lane = (lane + 1 + Math.floor(random() * 2)) % lanes.length;
     previousLane = lane;
+    // A seeded hazard mix adds distinct silhouettes without sacrificing replayability.
+    const roll = random();
+    const kind: Obstacle["kind"] = roll < 0.48 ? "block" : roll < 0.76 ? "pillar" : "beam";
+    const shape = kind === "pillar"
+      ? { y: 1.75, width: 0.95, height: 3.2 }
+      : kind === "beam"
+        ? { y: 2.55, width: 2.25, height: 0.72 }
+        : { y: 1.35, width: 1.65, height: 2.5 };
     course.push({
       id: `course-gate-${index + 1}`,
       x: lanes[lane],
-      y: 1.35,
-      width: 1.65,
-      height: 2.5,
-      z: 15 + index * 11
+      ...shape,
+      z: 15 + index * 11,
+      kind
     });
   }
   return course;
