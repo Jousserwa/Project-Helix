@@ -60,7 +60,7 @@ camera.inputs.clear();
 
 new HemisphericLight("ambient", new Vector3(0, 1, 0), scene).intensity = 0.8;
 
-createBlackoutTrack(scene);
+const updateBlackoutTrack = createBlackoutTrack(scene);
 const pilot = createPilotRig(scene);
 let importedPilot: LoadedCharacter | null = null;
 let importedPilotAnimation = "";
@@ -163,6 +163,7 @@ function render(): void {
 
   if (state.status === "running") {
     state = stepSimulation(state, input, dt);
+    updateBlackoutTrack(state.distance);
     const targetBank = input.left ? 0.16 : input.right ? -0.16 : 0;
     if (importedPilot) {
       importedPilot.root.position.x = state.x;
