@@ -150,6 +150,7 @@ function restart(): void {
   obstacleMeshes.clear();
   for (const obstacle of obstacles) createObstacleMesh(obstacle);
   messageElement.textContent = "TAP / SPACE TO BOOST · A/D OR ←/→ TO MOVE";
+  hazardWarning.hidden = true;
   lastFrame = performance.now();
 }
 
@@ -207,7 +208,8 @@ function render(): void {
     boostValue.textContent = `${energyPercent}%`;
     boostFill.setAttribute("aria-valuenow", String(energyPercent));
     if (state.status === "crashed") {
-      hazardWarning.hidden = true;\n      messageElement.textContent = "SIGNAL LOST · TAP A CONTROL OR PRESS ENTER";
+      hazardWarning.hidden = true;
+      messageElement.textContent = "SIGNAL LOST · TAP A CONTROL OR PRESS ENTER";
     }
   }
 
