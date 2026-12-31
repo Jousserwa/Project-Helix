@@ -16,6 +16,8 @@ import {
   createInitialState,
   generateObstacleCourse,
   getHazardGuidance,
+  getUpcomingHazard,
+  getHazardEtaSeconds,
   getCourseDifficulty,
   stepSimulation,
   type InputState,
@@ -153,7 +155,7 @@ function restart(): void {
   for (const mesh of obstacleMeshes.values()) mesh.dispose();
   obstacleMeshes.clear();
   for (const obstacle of obstacles) createObstacleMesh(obstacle);
-  messageElement.textContent = "TAP / SPACE TO BOOST · A/D OR ←/→ TO MOVE";
+  messageElement.textContent = "BOOST TO CLIMB · RELEASE TO STAY LOW · A/D OR ←/→ MOVE";
   hazardWarning.hidden = true;
   lastFrame = performance.now();
 }
@@ -200,16 +202,15 @@ function render(): void {
         obstacleMeshes.delete(id);
       }
     }
-    const upcomingHazard = state.obstacles
-      .filter((obstacle) => obstacle.z > 1.15 && obstacle.z <= 55)
-      .sort((a, b) => a.z - b.z)[0];
+    const upcomingHazard = getUpcomingHazard(state.obstacles);
     if (upcomingHazard) {
       const guidance = getHazardGuidance(upcomingHazard);
       hazardWarning.hidden = false;
       hazardName.textContent = guidance.label;
       hazardAction.textContent = guidance.instruction;
       const currentDifficulty = getCourseDifficulty(state.distance);
-      hazardDistance.textContent = `IN ${(upcomingHazard.z / currentDifficulty.worldSpeed).toFixed(1)}s`;
+      const eta = getHazardEtaSeconds(upcomingHazard, currentDifficulty.worldSpeed);
+      hazardDistance.textContent = eta < 1 ? `IN ${eta.toFixed(1)}s · PREPARE` : `IN ${eta.toFixed(1)}s`;
     } else {
       hazardWarning.hidden = true;
     }
@@ -249,7 +250,7 @@ document.addEventListener("visibilitychange", () => {
 
   lastFrame = performance.now();
   if (state.status === "running") {
-    messageElement.textContent = "TAP / SPACE TO BOOST · A/D OR ←/→ TO MOVE";
+    messageElement.textContent = "BOOST TO CLIMB · RELEASE TO STAY LOW · A/D OR ←/→ MOVE";
   }
   engine.runRenderLoop(render);
 });

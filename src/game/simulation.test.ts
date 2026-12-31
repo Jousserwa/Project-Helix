@@ -3,6 +3,8 @@ import {
   createInitialState,
   generateObstacleCourse,
   getHazardGuidance,
+  getUpcomingHazard,
+  getHazardEtaSeconds,
   getCourseDifficulty,
   stepSimulation,
   type InputState,
@@ -91,11 +93,26 @@ describe("runner simulation", () => {
     expect(getHazardGuidance({ id: "b", x: 0, y: 1, width: 1, height: 1, z: 10, kind: "block" }))
       .toEqual({ label: "GROUND BLOCK", instruction: "CLIMB" });
     expect(getHazardGuidance({ id: "o", x: 0, y: 2, width: 1, height: 1, z: 10, kind: "beam" }))
-      .toEqual({ label: "OVERHEAD BEAM", instruction: "STAY LOW" });
+      .toEqual({ label: "OVERHEAD BEAM", instruction: "RELEASE BOOST" });
     expect(getHazardGuidance({ id: "p", x: 0, y: 1, width: 1, height: 1, z: 10, kind: "pillar" }))
       .toEqual({ label: "ENERGY PILLAR", instruction: "SHIFT LANE" });
     expect(getHazardGuidance({ id: "u", x: 0, y: 1, width: 1, height: 1, z: 10 }))
       .toEqual({ label: "UNKNOWN HAZARD", instruction: "AVOID" });
+  });
+
+  it("selects the nearest hazard before the collision boundary", () => {
+    const far: Obstacle = { id: "far", x: 0, y: 1, width: 1, height: 1, z: 30 };
+    const near: Obstacle = { id: "near", x: 0, y: 1, width: 1, height: 1, z: 6.35 };
+    const alreadyAtCollision: Obstacle = { id: "passed", x: 0, y: 1, width: 1, height: 1, z: 1.1 };
+    expect(getUpcomingHazard([far, alreadyAtCollision, near])?.id).toBe("near");
+    expect(getUpcomingHazard([alreadyAtCollision])).toBeUndefined();
+  });
+
+  it("counts hazard ETA down to the actual collision-depth boundary", () => {
+    const beam: Obstacle = { id: "beam", x: 0, y: 2.5, width: 2, height: 0.7, z: 6.35, kind: "beam" };
+    expect(getHazardEtaSeconds(beam, 13)).toBeCloseTo(0.4);
+    expect(getHazardEtaSeconds({ ...beam, z: 1 }, 13)).toBe(0);
+    expect(() => getHazardEtaSeconds(beam, 0)).toThrow(RangeError);
   });
 
   it("raises course speed in six controlled tiers and then caps it", () => {

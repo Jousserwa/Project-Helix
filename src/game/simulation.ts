@@ -109,10 +109,37 @@ export interface HazardGuidance {
 export function getHazardGuidance(obstacle: Obstacle): HazardGuidance {
   switch (obstacle.kind) {
     case "block": return { label: "GROUND BLOCK", instruction: "CLIMB" };
-    case "beam": return { label: "OVERHEAD BEAM", instruction: "STAY LOW" };
+    case "beam": return { label: "OVERHEAD BEAM", instruction: "RELEASE BOOST" };
     case "pillar": return { label: "ENERGY PILLAR", instruction: "SHIFT LANE" };
     default: return { label: "UNKNOWN HAZARD", instruction: "AVOID" };
   }
+}
+
+export function getUpcomingHazard(
+  obstacles: readonly Obstacle[],
+  collisionDepth = DEFAULT_CONFIG.collisionDepth,
+  warningDistance = 55
+): Obstacle | undefined {
+  return obstacles
+    .filter((obstacle) => obstacle.z > collisionDepth && obstacle.z <= warningDistance)
+    .reduce<Obstacle | undefined>(
+      (nearest, obstacle) => !nearest || obstacle.z < nearest.z ? obstacle : nearest,
+      undefined
+    );
+}
+
+export function getHazardEtaSeconds(
+  obstacle: Obstacle,
+  worldSpeed: number,
+  collisionDepth = DEFAULT_CONFIG.collisionDepth
+): number {
+  if (!Number.isFinite(worldSpeed) || worldSpeed <= 0) {
+    throw new RangeError("Hazard ETA requires a finite, positive world speed.");
+  }
+  if (!Number.isFinite(collisionDepth) || collisionDepth < 0) {
+    throw new RangeError("Collision depth must be finite and non-negative.");
+  }
+  return Math.max(0, (obstacle.z - collisionDepth) / worldSpeed);
 }
 
 export function createInitialState(obstacles: Obstacle[] = [], courseSeed?: number): SimulationState {
