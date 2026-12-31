@@ -26,9 +26,11 @@ if (!canvas) throw new Error("Game canvas is missing.");
 const engine = new Engine(canvas, true, {
   preserveDrawingBuffer: false,
   stencil: true,
-  antialias: true,
-  adaptToDeviceRatio: true
+  antialias: false,
+  adaptToDeviceRatio: false
 });
+// Cap effective render density on high-DPI phones to protect fill-rate.
+engine.setHardwareScalingLevel(Math.max(1, window.devicePixelRatio / 1.5));
 const scene = new Scene(engine);
 scene.clearColor = new Color4(0.025, 0.035, 0.085, 1);
 
@@ -61,14 +63,23 @@ const magentaMat = material("hazard-magenta", new Color3(0.9, 0.05, 0.55), new C
 const floorMat = material("floor", new Color3(0.035, 0.055, 0.12), new Color3(0.015, 0.025, 0.08));
 const railMat = material("rails", new Color3(0.02, 0.45, 0.62), new Color3(0.01, 0.3, 0.5));
 
-const floor = MeshBuilder.CreateBox("track", { width: 10, height: 0.15, depth: 80 }, scene);
-floor.position.set(0, -0.15, 25);
+const floor = MeshBuilder.CreateBox("track", { width: 10, height: 0.15, depth: 240 }, scene);
+floor.position.set(0, -0.15, 110);
 floor.material = floorMat;
 
 for (const x of [-4.8, 4.8]) {
-  const rail = MeshBuilder.CreateBox("neon-rail", { width: 0.08, height: 0.08, depth: 80 }, scene);
-  rail.position.set(x, 0.04, 25);
+  const rail = MeshBuilder.CreateBox("neon-rail", { width: 0.08, height: 0.08, depth: 240 }, scene);
+  rail.position.set(x, 0.04, 110);
   rail.material = railMat;
+}
+
+// Sparse runway markers add depth cues without expensive post-processing.
+for (let index = 0; index < 22; index += 1) {
+  const marker = MeshBuilder.CreateBox(`runway-marker-${index}`, {
+    width: 8.7, height: 0.025, depth: 0.045
+  }, scene);
+  marker.position.set(0, -0.055, 4 + index * 10);
+  marker.material = railMat;
 }
 
 const pilot = new TransformNode("neon-rush-pilot", scene);
