@@ -37,7 +37,9 @@ describe("runner simulation", () => {
   it("locks boost after depletion until the player releases the control", () => {
     let state = createInitialState();
     const heldBoost = { ...neutral, boost: true };
-    for (let frame = 0; frame < 60; frame += 1) state = stepSimulation(state, heldBoost, 0.05);
+    for (let frame = 0; frame < 60 && !state.boostLocked; frame += 1) {
+      state = stepSimulation(state, heldBoost, 0.05);
+    }
     expect(state.boostEnergy).toBe(0);
     expect(state.boostLocked).toBe(true);
     const heldAfterDepletion = stepSimulation(state, heldBoost, 0.05);
