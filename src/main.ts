@@ -8,6 +8,7 @@ import { Mesh } from "@babylonjs/core/Meshes/mesh";
 import { MeshBuilder } from "@babylonjs/core/Meshes/meshBuilder";
 import { Scene } from "@babylonjs/core/scene";
 import { createPilotRig, animatePilot } from "./game/pilot";
+import { loadCharacterGlb, playCharacterAnimation, type LoadedCharacter } from "./game/characterAssets";
 import { createBlackoutTrack } from "./game/world";
 import "./style.css";
 import {
@@ -52,6 +53,21 @@ new HemisphericLight("ambient", new Vector3(0, 1, 0), scene).intensity = 0.8;
 
 createBlackoutTrack(scene);
 const pilot = createPilotRig(scene);
+let importedPilot: LoadedCharacter | null = null;
+let importedPilotAnimation = "";
+const pilotModelUrl = import.meta.env.VITE_PILOT_MODEL_URL;
+
+if (pilotModelUrl) {
+  void loadCharacterGlb(scene, pilotModelUrl).then((character) => {
+    importedPilot = character;
+    importedPilot.root.position.copyFrom(pilot.root.position);
+    importedPilot.root.rotation.copyFrom(pilot.root.rotation);
+    pilot.root.setEnabled(false);
+    if (playCharacterAnimation(importedPilot, "fly")) importedPilotAnimation = "fly";
+  }).catch((error: unknown) => {
+    console.warn("Pilot GLB could not be loaded; keeping procedural fallback.", error);
+  });
+}
 
 const obstacles: Obstacle[] = generateObstacleCourse(18, 0x4e454f);
 const hazardMaterial = new StandardMaterial("hazard-magenta", scene);
@@ -127,10 +143,21 @@ function render(): void {
 
   if (state.status === "running") {
     state = stepSimulation(state, input, dt);
-    pilot.root.position.x = state.x;
-    pilot.root.position.y = state.y;
-    pilot.root.rotation.z += ((input.left ? 0.16 : input.right ? -0.16 : 0) - pilot.root.rotation.z) * Math.min(1, dt * 9);
-    animatePilot(pilot, now / 1000, input.boost);
+    const targetBank = input.left ? 0.16 : input.right ? -0.16 : 0;
+    if (importedPilot) {
+      importedPilot.root.position.x = state.x;
+      importedPilot.root.position.y = state.y;
+      importedPilot.root.rotation.z += (targetBank - importedPilot.root.rotation.z) * Math.min(1, dt * 9);
+      const nextAnimation = input.boost ? "boost" : "fly";
+      if (nextAnimation !== importedPilotAnimation && playCharacterAnimation(importedPilot, nextAnimation)) {
+        importedPilotAnimation = nextAnimation;
+      }
+    } else {
+      pilot.root.position.x = state.x;
+      pilot.root.position.y = state.y;
+      pilot.root.rotation.z += (targetBank - pilot.root.rotation.z) * Math.min(1, dt * 9);
+      animatePilot(pilot, now / 1000, input.boost);
+    }
     const activeObstacleIds = new Set(state.obstacles.map((obstacle) => obstacle.id));
     for (const obstacle of state.obstacles) {
       const mesh = obstacleMeshes.get(obstacle.id);
