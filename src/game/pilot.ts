@@ -66,5 +66,4 @@ export function animatePilot(rig: PilotRig, timeSeconds: number, boost: boolean)
   const pulse = 0.82 + Math.sin(timeSeconds * (boost ? 22 : 8)) * (boost ? 0.24 : 0.08);
   rig.leftThruster.scaling.y = pulse;
   rig.rightThruster.scaling.y = pulse;
-  rig.root.position.y += 0; // Position is owned by the simulation.
 }
