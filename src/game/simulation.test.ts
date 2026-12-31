@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   createInitialState,
   generateObstacleCourse,
+  getHazardGuidance,
   stepSimulation,
   type InputState,
   type Obstacle
@@ -83,6 +84,17 @@ describe("runner simulation", () => {
     // Pillars occupy the flight column, so the player must change lanes.
     expect(stepSimulation(createInitialState([pillar]), neutral, 0.01).status).toBe("crashed");
     expect(stepSimulation({ ...createInitialState([pillar]), x: 1.5 }, neutral, 0.01).status).toBe("running");
+  });
+
+  it("provides an unambiguous maneuver for every hazard archetype", () => {
+    expect(getHazardGuidance({ id: "b", x: 0, y: 1, width: 1, height: 1, z: 10, kind: "block" }))
+      .toEqual({ label: "GROUND BLOCK", instruction: "CLIMB" });
+    expect(getHazardGuidance({ id: "o", x: 0, y: 2, width: 1, height: 1, z: 10, kind: "beam" }))
+      .toEqual({ label: "OVERHEAD BEAM", instruction: "STAY LOW" });
+    expect(getHazardGuidance({ id: "p", x: 0, y: 1, width: 1, height: 1, z: 10, kind: "pillar" }))
+      .toEqual({ label: "ENERGY PILLAR", instruction: "SHIFT LANE" });
+    expect(getHazardGuidance({ id: "u", x: 0, y: 1, width: 1, height: 1, z: 10 }))
+      .toEqual({ label: "UNKNOWN HAZARD", instruction: "AVOID" });
   });
 
   it("generates repeatable obstacle courses from a seed", () => {
