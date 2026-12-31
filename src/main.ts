@@ -54,6 +54,9 @@ createBlackoutTrack(scene);
 const pilot = createPilotRig(scene);
 
 const obstacles: Obstacle[] = generateObstacleCourse(18, 0x4e454f);
+const hazardMaterial = new StandardMaterial("hazard-magenta", scene);
+hazardMaterial.diffuseColor = new Color3(0.9, 0.05, 0.55);
+hazardMaterial.emissiveColor = new Color3(0.55, 0.01, 0.22);
 
 const obstacleMeshes = new Map<string, Mesh>();
 for (const obstacle of obstacles) {
@@ -63,9 +66,6 @@ for (const obstacle of obstacles) {
     depth: 0.9
   }, scene);
   mesh.position.set(obstacle.x, obstacle.y, obstacle.z);
-  const hazardMaterial = new StandardMaterial("hazard-magenta", scene);
-  hazardMaterial.diffuseColor = new Color3(0.9, 0.05, 0.55);
-  hazardMaterial.emissiveColor = new Color3(0.55, 0.01, 0.22);
   mesh.material = hazardMaterial;
   obstacleMeshes.set(obstacle.id, mesh);
 }
