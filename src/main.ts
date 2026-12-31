@@ -162,7 +162,7 @@ function render(): void {
     }
     scoreElement.textContent = String(state.score).padStart(5, "0");
     if (state.status === "crashed") {
-      messageElement.textContent = "SIGNAL LOST · PRESS ENTER TO RESTART";
+      messageElement.textContent = "SIGNAL LOST · TAP A CONTROL OR PRESS ENTER";
     }
   }
 
