@@ -151,3 +151,28 @@ function render(): void {
 engine.runRenderLoop(render);
 window.addEventListener("resize", () => engine.resize());
 
+// Suspend simulation and rendering while the tab is backgrounded.
+document.addEventListener("visibilitychange", () => {
+  input.left = false;
+  input.right = false;
+  input.boost = false;
+
+  if (document.hidden) {
+    engine.stopRenderLoop(render);
+    if (state.status === "running") messageElement.textContent = "PAUSED · RETURN TO RESUME";
+    return;
+  }
+
+  lastFrame = performance.now();
+  if (state.status === "running") {
+    messageElement.textContent = "TAP / SPACE TO BOOST · A/D OR ←/→ TO MOVE";
+  }
+  engine.runRenderLoop(render);
+});
+
+window.addEventListener("pagehide", () => {
+  engine.stopRenderLoop(render);
+  scene.dispose();
+  engine.dispose();
+}, { once: true });
+
