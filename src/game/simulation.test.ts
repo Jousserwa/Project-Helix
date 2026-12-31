@@ -26,6 +26,27 @@ describe("runner simulation", () => {
     expect(boosted.y).toBeGreaterThan(falling.y);
   });
 
+  it("drains boost energy while boosting and recharges when released", () => {
+    const start = createInitialState();
+    const boosted = stepSimulation(start, { ...neutral, boost: true }, 0.05);
+    const released = stepSimulation(boosted, neutral, 0.05);
+    expect(boosted.boostEnergy).toBeLessThan(start.boostEnergy);
+    expect(released.boostEnergy).toBeGreaterThan(boosted.boostEnergy);
+  });
+
+  it("locks boost after depletion until the player releases the control", () => {
+    let state = createInitialState();
+    const heldBoost = { ...neutral, boost: true };
+    for (let frame = 0; frame < 60; frame += 1) state = stepSimulation(state, heldBoost, 0.05);
+    expect(state.boostEnergy).toBe(0);
+    expect(state.boostLocked).toBe(true);
+    const heldAfterDepletion = stepSimulation(state, heldBoost, 0.05);
+    expect(heldAfterDepletion.boostEnergy).toBeGreaterThan(state.boostEnergy);
+    expect(heldAfterDepletion.boostLocked).toBe(true);
+    const released = stepSimulation(heldAfterDepletion, neutral, 0.05);
+    expect(released.boostLocked).toBe(false);
+  });
+
   it("advances distance and score deterministically", () => {
     const next = stepSimulation(createInitialState(), neutral, 0.05);
     expect(next.distance).toBeCloseTo(0.5);
