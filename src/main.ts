@@ -23,6 +23,8 @@ import {
 const canvas = document.querySelector<HTMLCanvasElement>("#game-canvas");
 const scoreElement = document.querySelector<HTMLElement>("#score")!;
 const messageElement = document.querySelector<HTMLElement>("#message")!;
+const boostFill = document.querySelector<HTMLElement>("#boost-fill")!;
+const boostValue = document.querySelector<HTMLElement>("#boost-value")!;
 if (!canvas) throw new Error("Game canvas is missing.");
 
 const engine = new Engine(canvas, true, {
@@ -182,6 +184,11 @@ function render(): void {
       }
     }
     scoreElement.textContent = String(state.score).padStart(5, "0");
+    const energyPercent = Math.round(state.boostEnergy);
+    boostFill.style.width = `${energyPercent}%`;
+    boostFill.dataset.level = energyPercent <= 20 ? "low" : energyPercent <= 50 ? "mid" : "high";
+    boostValue.textContent = `${energyPercent}%`;
+    boostFill.setAttribute("aria-valuenow", String(energyPercent));
     if (state.status === "crashed") {
       messageElement.textContent = "SIGNAL LOST · TAP A CONTROL OR PRESS ENTER";
     }
