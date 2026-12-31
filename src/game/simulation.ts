@@ -83,6 +83,20 @@ export function generateObstacleCourse(count = 18, seed = 0x4e454f): Obstacle[] 
   return course;
 }
 
+export interface HazardGuidance {
+  label: string;
+  instruction: string;
+}
+
+export function getHazardGuidance(obstacle: Obstacle): HazardGuidance {
+  switch (obstacle.kind) {
+    case "block": return { label: "GROUND BLOCK", instruction: "CLIMB" };
+    case "beam": return { label: "OVERHEAD BEAM", instruction: "STAY LOW" };
+    case "pillar": return { label: "ENERGY PILLAR", instruction: "SHIFT LANE" };
+    default: return { label: "UNKNOWN HAZARD", instruction: "AVOID" };
+  }
+}
+
 export function createInitialState(obstacles: Obstacle[] = [], courseSeed?: number): SimulationState {
   return {
     x: 0,
