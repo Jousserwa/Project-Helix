@@ -14,6 +14,7 @@ import "./style.css";
 import {
   createInitialState,
   generateObstacleCourse,
+  getHazardGuidance,
   stepSimulation,
   type InputState,
   type Obstacle,
@@ -25,6 +26,10 @@ const scoreElement = document.querySelector<HTMLElement>("#score")!;
 const messageElement = document.querySelector<HTMLElement>("#message")!;
 const boostFill = document.querySelector<HTMLElement>("#boost-fill")!;
 const boostValue = document.querySelector<HTMLElement>("#boost-value")!;
+const hazardWarning = document.querySelector<HTMLElement>("#hazard-warning")!;
+const hazardName = document.querySelector<HTMLElement>("#hazard-name")!;
+const hazardAction = document.querySelector<HTMLElement>("#hazard-action")!;
+const hazardDistance = document.querySelector<HTMLElement>("#hazard-distance")!;
 if (!canvas) throw new Error("Game canvas is missing.");
 
 const engine = new Engine(canvas, true, {
@@ -183,6 +188,18 @@ function render(): void {
         obstacleMeshes.delete(id);
       }
     }
+    const upcomingHazard = state.obstacles
+      .filter((obstacle) => obstacle.z > 1.15 && obstacle.z <= 55)
+      .sort((a, b) => a.z - b.z)[0];
+    if (upcomingHazard) {
+      const guidance = getHazardGuidance(upcomingHazard);
+      hazardWarning.hidden = false;
+      hazardName.textContent = guidance.label;
+      hazardAction.textContent = guidance.instruction;
+      hazardDistance.textContent = `IN ${(upcomingHazard.z / 10).toFixed(1)}s`;
+    } else {
+      hazardWarning.hidden = true;
+    }
     scoreElement.textContent = String(state.score).padStart(5, "0");
     const energyPercent = Math.round(state.boostEnergy);
     boostFill.style.width = `${energyPercent}%`;
@@ -190,7 +207,7 @@ function render(): void {
     boostValue.textContent = `${energyPercent}%`;
     boostFill.setAttribute("aria-valuenow", String(energyPercent));
     if (state.status === "crashed") {
-      messageElement.textContent = "SIGNAL LOST · TAP A CONTROL OR PRESS ENTER";
+      hazardWarning.hidden = true;\n      messageElement.textContent = "SIGNAL LOST · TAP A CONTROL OR PRESS ENTER";
     }
   }
 
