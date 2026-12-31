@@ -63,6 +63,28 @@ describe("runner simulation", () => {
     expect(next.status).toBe("crashed");
   });
 
+  it("requires the correct flight response for each hazard archetype", () => {
+    const block: Obstacle = {
+      id: "ground-block", x: 0, y: 1.35, width: 1.65, height: 2.5, z: 0.2, kind: "block"
+    };
+    const beam: Obstacle = {
+      id: "overhead-beam", x: 0, y: 2.55, width: 2.25, height: 0.72, z: 0.2, kind: "beam"
+    };
+    const pillar: Obstacle = {
+      id: "vertical-pillar", x: 0, y: 1.75, width: 0.95, height: 3.2, z: 0.2, kind: "pillar"
+    };
+
+    // Ground blocks demand a high jump; overhead beams reward staying low.
+    expect(stepSimulation(createInitialState([block]), neutral, 0.01).status).toBe("crashed");
+    expect(stepSimulation({ ...createInitialState([block]), y: 3.2 }, neutral, 0.01).status).toBe("running");
+    expect(stepSimulation(createInitialState([beam]), neutral, 0.01).status).toBe("running");
+    expect(stepSimulation({ ...createInitialState([beam]), y: 2.1 }, neutral, 0.01).status).toBe("crashed");
+
+    // Pillars occupy the flight column, so the player must change lanes.
+    expect(stepSimulation(createInitialState([pillar]), neutral, 0.01).status).toBe("crashed");
+    expect(stepSimulation({ ...createInitialState([pillar]), x: 1.5 }, neutral, 0.01).status).toBe("running");
+  });
+
   it("generates repeatable obstacle courses from a seed", () => {
     expect(generateObstacleCourse(12, 1234)).toEqual(generateObstacleCourse(12, 1234));
     expect(generateObstacleCourse(12, 1234)).not.toEqual(generateObstacleCourse(12, 4321));
