@@ -41,6 +41,32 @@ export const DEFAULT_CONFIG: Readonly<SimulationConfig> = Object.freeze({
   collisionDepth: 1.15
 });
 
+export function generateObstacleCourse(count = 18, seed = 0x4e454f): Obstacle[] {
+  // Small seeded PRNG keeps courses reproducible in tests and replay data.
+  let value = seed >>> 0;
+  const random = () => {
+    value = (value * 1664525 + 1013904223) >>> 0;
+    return value / 0x100000000;
+  };
+  const lanes = [-2.8, 0, 2.8];
+  const course: Obstacle[] = [];
+  let previousLane = -1;
+  for (let index = 0; index < count; index += 1) {
+    let lane = Math.floor(random() * lanes.length);
+    if (lane === previousLane) lane = (lane + 1 + Math.floor(random() * 2)) % lanes.length;
+    previousLane = lane;
+    course.push({
+      id: `course-gate-${index + 1}`,
+      x: lanes[lane],
+      y: 1.35,
+      width: 1.65,
+      height: 2.5,
+      z: 15 + index * 11
+    });
+  }
+  return course;
+}
+
 export function createInitialState(obstacles: Obstacle[] = []): SimulationState {
   return {
     x: 0,
